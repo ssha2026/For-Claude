@@ -1,0 +1,16 @@
+{
+  "name": "調整壞習慣",
+  "short_name": "調整壞習慣",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc4d6",
+  "theme_color": "#ffc4d6",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

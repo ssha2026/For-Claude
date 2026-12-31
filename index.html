@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>調整壞習慣</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src https://cfepgpzhnwzaxpotsjxf.supabase.co;img-src 'self' data:;manifest-src 'self';base-uri 'none';form-action 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#ffc4d6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc4d6,#2b0a22);--card:light-dark(#fff,#3f1433);--ink:light-dark(#3a0b2c,#ffe3ec);--soft:light-dark(#7a3f65,#dba3bf);--line:light-dark(#eebdd0,#6a3057);--pop:light-dark(#2438d6,#a9b8ff);--onpop:light-dark(#fff,#1a0a3a)}
+.urge{--pop:light-dark(#a8321a,#ffb59c);--onpop:light-dark(#fff,#3a1006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,legend,.big{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:none;cursor:pointer;font-weight:600}
+.main{background:var(--pop);color:var(--onpop)}
+.main:disabled{opacity:.55;cursor:default}
+.quiet{color:var(--soft);padding:0 10px}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="out">
+
+<style>
+/* Phone layout is the base. The desktop layout is in the media query near the end. */
+#app{max-width:1240px;margin:auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:36px;font-weight:700;font-family:Gabarito,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;margin-bottom:14px}
+#nav,.route{display:none}
+.route{width:100%;height:auto}
+.route text{font:600 15px Figtree,system-ui,sans-serif;fill:var(--ink)}
+</style>
+<style>
+#gate{max-width:460px;margin:auto;padding:max(32px,8vh) 16px 32px}
+#gate form{display:flex;position:static;padding:22px;border-radius:22px;gap:6px}
+#gate label{font:600 16px Figtree,system-ui,sans-serif;margin:8px 0 0}
+#gate input{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px;width:100%}
+#gate h2{font-size:24px}#gate p{margin:4px 0}#g-msg{font-weight:600}
+#gate .main{margin-top:12px;min-height:52px}
+#gate .alt{display:flex;flex-wrap:wrap;justify-content:space-between;margin:4px -10px -8px}
+#where button{min-height:0;padding:0;text-decoration:underline}
+body.out #app,body.out #add{display:none!important}
+</style>
+<main id="gate" hidden>
+  <h1 lang="zh-Hant">調整壞習慣</h1>
+  <form id="g-form">
+    <h2 id="g-title">Sign in</h2>
+    <p id="g-note">Your entries are kept in your own account, so they’re the same on your phone and laptop.</p>
+    <div id="g-mail"><label for="g-email">Email</label><input id="g-email" name="email" type="email" autocomplete="username" required></div>
+    <div id="g-pw"><label for="g-pass">Password</label><input id="g-pass" name="password" type="password" autocomplete="current-password" minlength="8" required></div>
+    <p id="g-msg" role="status" hidden></p>
+    <button class="main" id="g-go">Sign in</button>
+    <div class="alt"><button type="button" class="quiet" id="g-swap">Create account</button><button type="button" class="quiet" id="g-forgot">Forgot password?</button></div>
+  </form>
+</main>
+<div id="app">
+<header id="top">
+  <h1 lang="zh-Hant">調整壞習慣</h1>
+  <nav class="seg" id="nav" aria-label="Pages"><button type="button" id="n-new">New entry</button><button type="button" id="n-rec">All records</button></nav>
+  <svg class="route" viewBox="0 0 400 128" role="img" aria-label="A straight dashed line to what I meant to do, and a wandering line that ends up somewhere else">
+    <path d="M14 34H372" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
+    <path d="M14 34C80 34 84 34 104 58S150 112 176 92 160 48 138 70 190 124 240 104 262 74 292 92 330 104 350 100" stroke="var(--pop)" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="14" cy="34" r="9" fill="var(--ink)"/>
+    <circle cx="380" cy="34" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="354" cy="100" r="11" fill="var(--pop)"/>
+    <text x="388" y="16" text-anchor="end">the plan</text>
+    <text x="342" y="124" text-anchor="end">where I went</text>
+  </svg>
+</header>
+
+<style>
+#cols{display:block}
+form{display:none;background:var(--card);flex-direction:column}
+form.open{display:flex;position:fixed;inset:0;z-index:5;padding:12px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar h2{font-size:18px}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0 24px}
+.dots i{height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--pop)}
+fieldset{border:0;margin:0;padding:0;display:none;flex:1;flex-direction:column}
+fieldset.on{display:flex}
+form label{font:600 28px/1.12 Gabarito,Figtree,sans-serif;margin-bottom:14px;display:block}
+.eg{margin:0 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.eg b{font-weight:600;color:var(--pop)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#kinds{display:none}
+textarea{width:100%;flex:1;min-height:110px;max-height:300px;resize:vertical;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:18px;line-height:1.45}
+textarea::placeholder{color:var(--soft);opacity:1}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#chips button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}
+#chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#stamp{color:var(--soft);font-size:14px;margin:14px 0 10px}
+#err{margin:0 0 10px;font-weight:600}
+.acts{display:flex;gap:10px}.acts .main{flex:1;min-height:52px}
+.acts .side{border:2px solid var(--line)}
+#save{display:none}form.last #save{display:block}form.last #next{display:none}
+#cancel{display:none}
+</style>
+<div id="cols">
+<form id="form" autocomplete="off" aria-labelledby="ftitle">
+  <div class="bar"><h2 id="ftitle">New entry</h2><button type="button" class="quiet" id="close">Close</button></div>
+  <div class="seg" id="kinds" role="group" aria-label="Type of entry"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div id="qs" style="display:contents"></div>
+  <div class="foot">
+  <p id="stamp"></p>
+  <p id="err" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="side" id="back">Back</button><button type="button" class="side" id="cancel">Cancel</button><button type="button" class="main" id="next">Next</button><button type="submit" class="main" id="save">Save entry</button></div>
+  </div>
+</form>
+
+<style>
+.tools{display:flex;gap:8px;margin-bottom:8px}
+#q{flex:1;min-height:44px;border:2px solid transparent;border-radius:12px;background:var(--card);padding:0 14px}
+#q::placeholder{color:var(--soft);opacity:1}
+#status{margin:8px 0;font-weight:500}
+#filter{margin:0 0 12px}#filter button{background:var(--card);border-color:transparent;font-size:14px}#filter button[aria-pressed=true]{background:var(--ink)}
+/* Phone: one list, tap a row to open it */
+.rows{background:var(--card);border-radius:16px;overflow:hidden}
+.rows details+details{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:12px 40px 12px 16px;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+summary small{display:block;color:var(--soft);font-size:13px}
+summary span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details[open] summary span{display:none}
+.rows dl{margin:0;padding:0 16px;display:grid;gap:12px}
+.rows dt{color:var(--soft);font-size:14px;line-height:1.35}
+.rows dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rows .bar{justify-content:flex-end;gap:0;padding:4px 6px}
+/* Desktop: a sheet per entry type */
+.sheet{overflow-x:auto;background:var(--card);border:1px solid var(--line);margin-bottom:28px}
+.sheet table{border-collapse:collapse;width:100%;min-width:860px;table-layout:fixed;font-size:15px}
+.sheet th,.sheet td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top;font-weight:400;overflow-wrap:anywhere}
+.sheet tr>:first-child{border-left:0}.sheet tr>:last-child{border-right:0}.sheet thead th{border-top:0}
+.sheet tbody tr:last-child>*{border-bottom:0}
+.sheet thead th{font-weight:600;font-size:14px;line-height:1.35;background:light-dark(#fff0f5,#4f1c41)}
+.sheet td{white-space:pre-wrap}.sheet .act{white-space:nowrap;padding:0 2px}.act button{min-height:40px;font-size:15px}
+.sheet .d{width:128px}.sheet .t{width:84px}.sheet .a{width:138px}
+.sheet tbody tr:hover{background:light-dark(#fff7fa,#481839)}
+#list h2{font-size:20px;margin:0 0 10px}
+#empty{background:var(--card);border-radius:18px;padding:24px 20px}
+#empty h2{font-size:24px;margin-bottom:8px}#empty p{margin:0;max-width:46ch}
+#where{color:var(--ink);font-size:14px;margin:24px 0 0;max-width:62ch}
+#add{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;gap:10px;background:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#add button{flex:1;min-height:56px;border-radius:16px;padding:0 8px;line-height:1.2}
+#toast{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:88px;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--card);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px}
+#toast button{text-decoration:underline}
+
+/* Desktop layout: New entry and All records are separate full-width pages. Same test as in the script. */
+@media (min-width:700px) and (min-height:501px),(min-width:700px) and (pointer:fine){
+  #app{padding:32px 32px 64px}
+  #top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:center;margin-bottom:24px}
+  h1{font-size:clamp(38px,5vw,56px)}
+  #nav{display:flex;align-self:start}#nav button{border-color:var(--ink)}
+  #top:not(.rec) .route{display:block;grid-column:2;grid-row:1/3}
+  #top.rec{grid-template-columns:minmax(0,1fr) auto}#top.rec h1{margin:0;font-size:40px}#top.rec #nav{align-self:center}
+  form.open{display:block;position:static;z-index:0;border-radius:22px;padding:24px 28px 28px;overflow:visible}
+  form.open~#log{display:none}
+  .bar h2{font-size:24px}#dots,#close,#back,#next,form.last #next,#add{display:none}
+  #kinds{display:flex;margin:14px 0 20px}
+  #qs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:end}
+  fieldset,fieldset.on{display:block}fieldset.full{grid-column:1/-1}
+  form label{font-size:18px;margin-bottom:6px}
+  .eg{font-size:14px;margin-bottom:8px}
+  textarea{min-height:110px;font-size:16px;display:block}
+  #save{display:block}form.editing #cancel{display:block}
+  .acts{max-width:420px}
+  #toast{bottom:28px}
+}
+</style>
+<section id="log" aria-label="Past entries">
+  <div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Search entries" aria-label="Search entries"><button type="button" id="csv" hidden>Export</button></div>
+  <div class="seg" id="filter" role="group" aria-label="Show entries" hidden></div>
+  <p id="status" role="status">Opening your journal…</p>
+  <div id="empty" hidden><h2>Nothing logged yet</h2><p>Next time you put something off or feel the urge to complain, jot down a few quick answers. The date and time are added for you.</p></div>
+  <div id="list"></div>
+  <p id="where">Entries are saved to your private online database. <span id="who"></span> <button type="button" id="signout">Sign out</button></p>
+</section>
+</div>
+</div>
+<div id="add" role="group" aria-label="Add an entry"></div>
+<div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const wide=matchMedia('(min-width:700px) and (min-height:501px),(min-width:700px) and (pointer:fine)');
+const form=$('form');
+/* Each question: field, prompt, short label, placeholder, example, extra class */
+const TYPES={
+  delay:{hash:'procrastinate',name:'Procrastination',add:'I procrastinated',qs:[
+    ['plan','What was I supposed to be doing?','Supposed to be doing','The thing I was putting off'],
+    ['instead','What was I doing instead?','Doing instead','Where my time actually went'],
+    ['feel','How was I feeling in that moment?','Feeling','In my own words, or tap below','','full']]},
+  urge:{hash:'complain',name:'Urge to complain',add:'Urge to complain',qs:[
+    ['said','What did you say when you complained?','What I said','The words I used','面試流程怎麼老是面technical'],
+    ['blame','Who are you directly/indirectly blaming?','Who I was blaming','A person, a group, myself','公司的想問technical（他本就有這個權利，他們對自己的選人負責而已）'],
+    ['can','Is there anything you can do? Change your mindset.','What I can do','What is in my hands','我要把technical提前準備好 -> 我的technical準備不足'],
+    ['before','Go back to the moment before you complained. What happened? What do you want to say?','The moment before','What happened -> what I want to say','面試問了technical 我沒答上來 -> 我沒有準備夠technical']]}};
+const kindOf=r=>TYPES[r.type]?r.type:'delay',ALL=Object.values(TYPES).flatMap(t=>t.qs);
+let type='delay',filter='',F=[],sets=[],dots=[];
+const vals={delay:['','',''],urge:['','','','']};
+const FEEL=['Anxious','Overwhelmed','Bored','Tired','Restless','Guilty','Unsure where to start'];
+const KEY='procrastination-draft';
+let step=0,open=false,edit=null,rows=[],col=null,busy=false,live=false,timer=0,csvApi=null;
+
+/* ---- draft: survives reloads until it is saved ---- */
+const state=()=>({type,vals,step,open,edit});
+const keep=()=>{try{Object.values(vals).flat().some(Boolean)||edit?localStorage.setItem(KEY,JSON.stringify(state())):localStorage.removeItem(KEY)}catch{}};
+const restore=s=>{
+  if(!s)return;
+  const v=s.vals||{delay:s.v};
+  for(const k in vals)vals[k]=vals[k].map((_,i)=>String(v?.[k]?.[i]||''));
+  if(TYPES[s.type])type=s.type;
+  open=!!s.open;edit=s.edit||null;build();step=Math.min(F.length-1,s.step|0);paint()};
+
+/* ---- composer ---- */
+const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fmt=(ms,tz,o)=>{try{return new Intl.DateTimeFormat(undefined,{...o,timeZone:tz||undefined}).format(ms)}catch{return new Intl.DateTimeFormat(undefined,o).format(ms)}};
+const DAY={weekday:'long',day:'numeric',month:'long',year:'numeric'},TIME={hour:'numeric',minute:'2-digit'};
+const stamp=()=>{$('stamp').textContent=edit?`Recorded ${fmt(edit.at,edit.tz,DAY)}, ${fmt(edit.at,edit.tz,TIME)}`:`Saves with date and time: ${fmt(Date.now(),0,{weekday:'short',day:'numeric',month:'short'})}, ${fmt(Date.now(),0,TIME)}`};
+const words=()=>vals.delay[2].split(',').map(s=>s.trim().toLowerCase());
+const chips=()=>{for(const b of $('chips')?.children||[])b.setAttribute('aria-pressed',words().includes(b.textContent.toLowerCase()))};
+function build(){
+  F=TYPES[type].qs.map(q=>q[0]);sets=[];dots=[];
+  TYPES[type].qs.forEach(([f,q,,ph,eg],i)=>{
+    const s=el('fieldset',f==='feel'?'full':''),l=el('label','',q),t=el('textarea');
+    t.id=l.htmlFor='f-'+f;t.maxLength=4000;t.placeholder=ph;t.value=vals[type][i];t.oninput=()=>vals[type][i]=t.value;s.append(l);
+    if(eg){const p=el('p','eg'),x=el('span','',eg);x.lang='zh-Hant';p.id='eg-'+f;p.append(el('b','','Example: '),x);t.setAttribute('aria-describedby',p.id);s.append(p)}
+    s.append(t);if(f==='feel')s.append(feelings());
+    sets.push(s);dots.push(el('i'));
+  });
+  $('qs').replaceChildren(...sets);$('dots').replaceChildren(...dots);
+}
+const pick=k=>{type=k;step=0;err();build();paint();keep();if(open)mark()};
+/* Links: #procrastinate and #complain open that entry form, #records opens the list */
+const mark=()=>{const h=open?TYPES[type].hash:'records';if(!edit&&location.hash!=='#'+h)location.hash=h};
+function route(){
+  const h=location.hash.slice(1),k=Object.keys(TYPES).find(k=>TYPES[k].hash===h);
+  if(edit)return;
+  if(k){if(open&&type===k)return;open=true;if(type!==k)pick(k);go(step)}
+  else if((h==='records'||!h&&!wide.matches)&&open){open=false;paint();keep()}
+}
+addEventListener('hashchange',route);
+function paint(){
+  form.classList.toggle('urge',type==='urge');
+  for(const b of $('kinds').children){b.setAttribute('aria-pressed',b.dataset.k===type);b.disabled=!!edit;b.hidden=!!edit&&b.dataset.k!==type}
+  form.classList.toggle('open',open);form.classList.toggle('last',step===F.length-1);form.classList.toggle('editing',!!edit);
+  sets.forEach((s,i)=>s.classList.toggle('on',i===step));dots.forEach((d,i)=>d.classList.toggle('on',i<=step));
+  $('top').classList.toggle('rec',!open);$('n-new').setAttribute('aria-pressed',open);$('n-rec').setAttribute('aria-pressed',!open);
+  $('back').style.visibility=step?'':'hidden';
+  $('ftitle').textContent=edit?'Edit entry':wide.matches?'New entry':TYPES[type].name;$('save').textContent=edit?'Save changes':'Save entry';
+  const modal=open&&!wide.matches;
+  for(const e of[$('top'),$('log'),$('add')])e.inert=modal;
+  document.body.style.overflow=modal?'hidden':'';
+  modal?(form.setAttribute('role','dialog'),form.setAttribute('aria-modal','true')):(form.removeAttribute('role'),form.removeAttribute('aria-modal'));
+  stamp();chips();
+}
+const err=t=>{$('err').textContent=t||'';$('err').hidden=!t};
+const go=n=>{step=n;paint();keep();mark();$('f-'+F[n]).focus()};
+const reset=()=>{vals[type]=F.map(()=>'');edit=null;step=0;open=false;err();build();paint();keep();mark()};
+const shut=()=>{if(edit)reset();else{open=false;paint();keep();mark()}$('add').children[type==='urge'?1:0].focus()};
+const feelings=()=>{const c=el('div');c.id='chips';c.setAttribute('role','group');c.setAttribute('aria-label','Add a feeling');for(const f of FEEL){const b=document.createElement('button');b.type='button';b.textContent=f;b.onclick=()=>{
+  const t=$('f-feel'),low=f.toLowerCase();
+  t.value=words().includes(low)?t.value.split(',').map(s=>s.trim()).filter(s=>s&&s.toLowerCase()!==low).join(', '):[t.value.trim().replace(/,$/,''),f].filter(Boolean).join(', ');
+  vals.delay[2]=t.value;chips();keep();err()};c.append(b)}return c};
+form.addEventListener('input',()=>{chips();keep();err()});
+for(const k in TYPES){
+  const a=el('button','main '+k,TYPES[k].add),b=el('button','',TYPES[k].name);a.type=b.type='button';b.dataset.k=k;
+  a.onclick=()=>{if(k!==type)pick(k);open=true;go(step)};b.onclick=()=>pick(k);
+  $('add').append(a);$('kinds').append(b)}
+for(const[k,n]of[['','All'],...Object.entries(TYPES).map(([k,t])=>[k,t.name])]){
+  const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',k==='');
+  b.onclick=()=>{filter=k;for(const x of $('filter').children)x.setAttribute('aria-pressed',x===b);show()};$('filter').append(b)}
+$('close').onclick=$('n-rec').onclick=shut;$('n-new').onclick=()=>{if(!open){open=true;go(step)}};$('cancel').onclick=reset;
+$('next').onclick=()=>go(step+1);$('back').onclick=()=>go(step-1);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&open&&!wide.matches)shut();
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&form.contains(e.target)){e.preventDefault();form.requestSubmit()}
+});
+wide.addEventListener('change',()=>{paint();show()});
+setInterval(stamp,15000);
+
+form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const v=vals[type].map(x=>x.trim());
+  if(!v.some(Boolean))return err('Answer at least one question first.');
+  if(!col)return err('Your journal is still loading. Your draft is kept, so try again in a moment.');
+  busy=true;$('save').disabled=true;err();
+  const was=edit,now=Date.now();
+  const body={type,...Object.fromEntries(F.map((f,i)=>[f,v[i]])),at:was?was.at:now,tz:was?was.tz||'':zone()};
+  if(was)body.edited=now;
+  try{await (was?col.doc(was.id):col.doc()).set(body);reset();toast(was?'Changes saved':'Entry saved')}
+  catch(x){err(x?.signedOut?'You’ve been signed out. Reload the page and sign in; your draft is kept.':'That didn’t save. Your answers are still here, so try again.')}
+  busy=false;$('save').disabled=false;
+};
+
+/* ---- entries ---- */
+let undo=null;
+function toast(t,fn){clearTimeout(timer);$('toast').firstElementChild.textContent=t;undo=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,fn?8000:3000)}
+$('undo').onclick=async()=>{const f=undo;$('toast').hidden=true;try{await f?.()}catch{toast('Couldn’t restore that entry',f)}};
+function show(){
+  const q=$('q').value.trim().toLowerCase(),list=$('list'),hit=rows.filter(r=>(!filter||kindOf(r)===filter)&&(!q||ALL.some(([f])=>String(r[f]||'').toLowerCase().includes(q))));
+  $('tools').hidden=$('filter').hidden=!rows.length;$('empty').hidden=!(live&&!rows.length);
+  if(live){$('status').hidden=!(rows.length&&!hit.length);$('status').textContent=q?'No entries match that search.':'No entries of this type yet.'}
+  if(wide.matches){
+    list.replaceChildren(...Object.keys(TYPES).filter(k=>hit.some(r=>kindOf(r)===k)).flatMap(k=>{
+      const w=el('div','sheet'),t=el('table'),h=t.createTHead().insertRow(),b=t.createTBody(),name=TYPES[k].name;
+      for(const[c,x]of[['d','Date'],['t','Time'],...TYPES[k].qs.map(q=>['',q[1]]),['a','Actions']]){const n=el('th',c,x);n.scope='col';h.append(n)}
+      for(const r of hit)if(kindOf(r)===k){
+        const o=b.insertRow();o.append(el('td','',when(r)),el('td','',fmt(r.at,r.tz,TIME)),...TYPES[k].qs.map(([f])=>el('td','',r[f]||'')));
+        const a=el('td','act');a.append(...acts(r));o.append(a)}
+      t.setAttribute('aria-label',name);w.append(t);w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label',name+' records');
+      return[el('h2','',name),w]}));
+  }else{
+    const w=el('div','rows');
+    for(const r of hit){
+      const k=kindOf(r),d=el('details'),m=el('summary'),l=el('dl'),b=el('div','bar');
+      d.open=opened.has(r.id);d.ontoggle=()=>d.open?opened.add(r.id):opened.delete(r.id);
+      m.append(el('small','',`${when(r)}, ${fmt(r.at,r.tz,TIME)} · ${TYPES[k].name}`),el('span','',TYPES[k].qs.map(([f])=>r[f]).find(Boolean)||''));
+      for(const[f,q]of TYPES[k].qs)if(r[f]){const g=el('div');g.append(el('dt','',q),el('dd','',r[f]));l.append(g)}
+      b.append(...acts(r));d.append(m,l,b);w.append(d)}
+    list.replaceChildren(...hit.length?[w]:[]);
+  }
+}
+const opened=new Set(),when=r=>fmt(r.at,r.tz,{day:'numeric',month:'short',year:'numeric'});
+function acts(r){
+  const k=kindOf(r),ed=el('button','quiet','Edit'),de=el('button','quiet','Delete'),n=` entry from ${when(r)}, ${fmt(r.at,r.tz,TIME)}`;
+  ed.type=de.type='button';ed.setAttribute('aria-label','Edit'+n);de.setAttribute('aria-label','Delete'+n);
+    ed.onclick=()=>{
+      if(!edit&&vals[k].some(x=>x.trim()))return toast('Save or clear your unfinished entry first');
+      if(edit)vals[type]=vals[type].map(()=>'');type=k;vals[k]=TYPES[k].qs.map(([f])=>r[f]||'');build();edit={id:r.id,at:r.at,tz:r.tz||''};open=true;err();go(0);scrollTo(0,0)};
+    de.onclick=async()=>{de.disabled=true;const{id,...body}=r;
+      try{await col.doc(id).delete();if(edit?.id===id)reset();toast('Entry deleted',()=>col.doc(id).set(body))}catch{de.disabled=false;toast('Couldn’t delete that entry')}};
+  return[ed,de];
+}
+$('q').oninput=show;
+
+/* ---- export ---- */
+$('csv').onclick=async()=>{
+  const c=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const data='\ufeff'+[['Date','Time','Type',...ALL.map(q=>q[2])],...rows.map(r=>[fmt(r.at,r.tz,{year:'numeric',month:'short',day:'numeric'}),fmt(r.at,r.tz,TIME),TYPES[kindOf(r)].name,...ALL.map(([f])=>r[f])])].map(r=>r.map(c).join(',')).join('\r\n');
+  try{await csvApi.save({filename:'調整壞習慣.csv',data})}catch{toast('Export cancelled')}
+};
+
+/* ---- storage ---- */
+const down=t=>{$('status').hidden=false;$('status').textContent=t};
+/* This key is meant to be public. Database rules let each account reach only its own rows. */
+const API='https://cfepgpzhnwzaxpotsjxf.supabase.co',PUB='sb_publishable_cEjQgoeIH7OuCpP1tRBwnQ_vhtMV1pr',SKEY='habit-session',HOME=location.origin+location.pathname;
+let ses=null,mode='in',fresh=null,ready=false;
+const readSes=()=>{try{return JSON.parse(localStorage.getItem(SKEY))}catch{return null}};
+const setSes=d=>{ses=d&&{access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,email:d.user?.email||ses?.email||'',id:d.user?.id||ses?.id||''};try{ses?localStorage.setItem(SKEY,JSON.stringify(ses)):localStorage.removeItem(SKEY)}catch{}};
+async function call(path,{method='POST',body,token,prefer}={}){
+  const h={apikey:PUB};if(body)h['Content-Type']='application/json';if(token)h.Authorization='Bearer '+token;if(prefer)h.Prefer=prefer;
+  const x=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined}),t=await x.text();
+  let d=null;try{d=t?JSON.parse(t):null}catch{}
+  if(!x.ok)throw Object.assign(new Error(d?.msg||d?.message||d?.error_description||'Request failed'),{status:x.status,code:d?.error_code||d?.code});
+  return d;
+}
+/* Refresh one tab at a time: a refresh token can be used only once */
+const lock=f=>navigator.locks?navigator.locks.request('habit-session',f):f();
+async function token(){
+  if(ses&&ses.exp-Date.now()>60000)return ses.access;
+  return lock(async()=>{
+    const now=readSes();if(now)ses=now;
+    if(!ses)throw Object.assign(new Error('signed out'),{signedOut:true});
+    if(ses.exp-Date.now()>60000)return ses.access;
+    try{setSes(await call('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:ses.refresh}}))}
+    catch(e){if(e.status>=400&&e.status<500&&e.status!==429){setSes(null);e.signedOut=true}throw e}
+    return ses.access});
+}
+const db=async(m,q,o={})=>call('/rest/v1/entries'+q,{method:m,token:await token(),...o});
+const uuid=()=>crypto.randomUUID();
+const toRow=(id,d)=>({id,type:kindOf(d),answers:Object.fromEntries(ALL.map(([f])=>[f,d[f]]).filter(([,v])=>v)),recorded_at:new Date(d.at).toISOString(),tz:d.tz||'',edited_at:d.edited?new Date(d.edited).toISOString():null});
+const fromRow=x=>({...x.answers,id:x.id,type:x.type,at:Date.parse(x.recorded_at),tz:x.tz,...x.edited_at&&{edited:Date.parse(x.edited_at)}});
+const put=(id,d)=>{rows=rows.filter(r=>r.id!==id);if(d)rows.push({...d,id});rows.sort((a,b)=>b.at-a.at);show()};
+let writes=0;
+async function load(){
+  const w=writes,all=[];
+  try{
+    for(let o=0;;o+=1000){const p=await db('GET',`?select=*&order=recorded_at.desc,id&limit=1000&offset=${o}`);all.push(...p);if(p.length<1000)break}
+    if(w!==writes)return;
+    rows=all.map(fromRow);live=true;show();
+  }catch(e){
+    if(e.signedOut)return leave('Please sign in again.');
+    down(rows.length?'Couldn’t check for new entries. This list may be out of date.':'Couldn’t load your entries. Check your connection, then reload the page.')}
+}
+function connect(){
+  col={doc:id=>{const k=id||(fresh??=uuid());return{
+    set:async d=>{await db('POST','',{body:toRow(k,d),prefer:'resolution=merge-duplicates,return=minimal'});writes++;if(k===fresh)fresh=null;put(k,d)},
+    delete:async()=>{await db('DELETE','?id=eq.'+k,{prefer:'return=minimal'});writes++;put(k)}}}};
+  csvApi={save:async({filename,data})=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}};
+  $('csv').hidden=false;load();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)load()});
+
+/* ---- sign in ---- */
+const say=t=>{$('g-msg').textContent=t||'';$('g-msg').hidden=!t};
+const MODES={in:['Sign in','Sign in','Create account'],up:['Create account','Create account','I have an account'],forgot:['Reset password','Email me a reset link','Back to sign in'],new:['Choose a new password','Save password','']};
+function gate(m,t){
+  mode=m;const[a,b,c]=MODES[m];document.body.classList.add('out');$('gate').hidden=false;
+  $('g-title').textContent=a;$('g-go').textContent=b;$('g-swap').textContent=c;$('g-swap').hidden=!c;
+  $('g-note').hidden=m==='new'||m==='forgot';$('g-forgot').hidden=m!=='in';
+  $('g-mail').hidden=m==='new';$('g-email').disabled=m==='new';$('g-pw').hidden=m==='forgot';$('g-pass').disabled=m==='forgot';
+  $('g-pass').autocomplete=m==='in'?'current-password':'new-password';$('g-pass').value='';say(t);
+}
+const leave=t=>{ready=false;gate('in',t)};
+function enter(){
+  $('gate').hidden=true;document.body.classList.remove('out');$('who').textContent=ses.email?`Signed in as ${ses.email}.`:'';
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  open=wide.matches;build();restore(s);if(s&&!s.open&&wide.matches&&!location.hash)open=true;
+  ready=true;paint();route();connect();
+}
+$('g-swap').onclick=()=>gate(mode==='in'?'up':'in');$('g-forgot').onclick=()=>gate('forgot');
+const WHY={invalid_credentials:'That email and password don’t match.',email_not_confirmed:'Open the confirmation email first, then sign in.',over_email_send_rate_limit:'Too many emails sent just now. Wait an hour, then try again.',email_address_not_authorized:'Use the same email address as your Supabase account.',signup_disabled:'New accounts are turned off for this journal.',user_already_exists:'That email already has an account. Sign in instead.',same_password:'Choose a password you haven’t used here before.'};
+$('g-form').onsubmit=async e=>{
+  e.preventDefault();const email=$('g-email').value.trim(),password=$('g-pass').value,go=$('g-go'),back='?redirect_to='+encodeURIComponent(HOME);
+  go.disabled=true;say('One moment…');
+  try{
+    if(mode==='in'){setSes(await call('/auth/v1/token?grant_type=password',{body:{email,password}}));enter()}
+    else if(mode==='up'){const d=await call('/auth/v1/signup'+back,{body:{email,password}});if(d?.access_token){setSes(d);enter()}else gate('in','Check your email and tap the confirmation link, then sign in here.')}
+    else if(mode==='forgot'){await call('/auth/v1/recover'+back,{body:{email}});say('If that address has an account, a reset link is on its way.')}
+    else{await call('/auth/v1/user',{method:'PUT',body:{password},token:await token()});enter();toast('Password changed')}
+  }catch(x){say(WHY[x.code]||(x.code==='weak_password'?x.message:x.status?`That didn’t work: ${x.message}`:'Couldn’t connect. Check your internet and try again.'))}
+  go.disabled=false;
+};
+$('signout').onclick=async()=>{
+  try{await call('/auth/v1/logout?scope=local',{token:await token()})}catch{}
+  setSes(null);try{localStorage.removeItem(KEY)}catch{}
+  history.replaceState(null,'',HOME);location.reload();
+};
+(async()=>{
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(p.get('error_description')){history.replaceState(null,'',HOME);return gate('in',p.get('error_code')==='otp_expired'?'That email link has expired or was already used. Try signing in, or ask for a new link.':'That link didn’t work. Try signing in.')}
+  if(p.get('access_token')){
+    const t=p.get('access_token'),d={access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},kind=p.get('type');
+    history.replaceState(null,'',HOME);
+    try{d.user=await call('/auth/v1/user',{method:'GET',token:t});setSes(d)}catch{return gate('in','That link didn’t work. Try signing in.')}
+    if(kind==='recovery')return gate('new');
+  }else ses=readSes();
+  ses?enter():gate('in');
+})();
+}
+</script>
+</body>
+</html>
