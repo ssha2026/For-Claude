@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>調整壞習慣</title>
+<title>Journaling</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -10,12 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="theme-color" content="#ffc4d6">
+<meta name="theme-color" content="#f5f2fc">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffc4d6,#2b0a22);--card:light-dark(#fff,#3f1433);--ink:light-dark(#3a0b2c,#ffe3ec);--soft:light-dark(#7a3f65,#dba3bf);--line:light-dark(#eebdd0,#6a3057);--pop:light-dark(#2438d6,#a9b8ff);--onpop:light-dark(#fff,#1a0a3a)}
-.urge{--pop:light-dark(#a8321a,#ffb59c);--onpop:light-dark(#fff,#3a1006)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f5f2fc;--card:#fff;--ink:#37304d;--soft:#665e84;--line:#e3dcf3;--pop:#6650a4;--btn:#d9cff2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -23,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 h1,h2,h3,legend,.big{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:none;cursor:pointer;font-weight:600}
-.main{background:var(--pop);color:var(--onpop)}
+.main{background:var(--btn);color:var(--ink)}
 .main:disabled{opacity:.55;cursor:default}
 .quiet{color:var(--soft);padding:0 10px}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
@@ -34,7 +32,7 @@ button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:non
 
 <style>
 /* Phone layout is the base. The desktop layout is in the media query near the end. */
-#app{max-width:1240px;margin:auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+#app{max-width:1240px;margin:auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 180px max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:36px;font-weight:700;font-family:Gabarito,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;margin-bottom:14px}
 #nav,.route{display:none}
 .route{width:100%;height:auto}
@@ -52,7 +50,7 @@ h1{font-size:36px;font-weight:700;font-family:Gabarito,'PingFang TC','Noto Sans 
 body.out #app,body.out #add{display:none!important}
 </style>
 <main id="gate" hidden>
-  <h1 lang="zh-Hant">調整壞習慣</h1>
+  <h1>Journaling</h1>
   <form id="g-form">
     <h2 id="g-title">Sign in</h2>
     <p id="g-note">Your entries are kept in your own account, so they’re the same on your phone and laptop.</p>
@@ -65,8 +63,8 @@ body.out #app,body.out #add{display:none!important}
 </main>
 <div id="app">
 <header id="top">
-  <h1 lang="zh-Hant">調整壞習慣</h1>
-  <nav class="seg" id="nav" aria-label="Pages"><button type="button" id="n-new">New entry</button><button type="button" id="n-rec">All records</button></nav>
+  <h1>Journaling</h1>
+  <nav class="seg" id="nav" aria-label="Pages"><button type="button" id="n-new">New entry</button><button type="button" id="n-luck" lang="zh-Hant">感恩/小幸運日記</button><button type="button" id="n-rec">All records</button></nav>
   <svg class="route" viewBox="0 0 400 128" role="img" aria-label="A straight dashed line to what I meant to do, and a wandering line that ends up somewhere else">
     <path d="M14 34H372" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>
     <path d="M14 34C80 34 84 34 104 58S150 112 176 92 160 48 138 70 190 124 240 104 262 74 292 92 330 104 350 100" stroke="var(--pop)" stroke-width="6" stroke-linecap="round" fill="none"/>
@@ -85,24 +83,31 @@ form.open{display:flex;position:fixed;inset:0;z-index:5;padding:12px max(16px,en
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bar h2{font-size:18px}
 .dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0 24px}
-.dots i{height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--pop)}
+.dots i{height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:#a797cc}
+textarea:focus-visible,input:focus-visible{outline:2px solid #8a77bb;outline-offset:0}
 fieldset{border:0;margin:0;padding:0;display:none;flex:1;flex-direction:column}
 fieldset.on{display:flex}
 form label{font:600 28px/1.12 Gabarito,Figtree,sans-serif;margin-bottom:14px;display:block}
 .eg{margin:0 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.eg b{font-weight:600;color:var(--pop)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
 #kinds{display:none}
 textarea{width:100%;flex:1;min-height:110px;max-height:300px;resize:vertical;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:18px;line-height:1.45}
 textarea::placeholder{color:var(--soft);opacity:1}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #chips button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}
-#chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#chips button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
 #stamp{color:var(--soft);font-size:14px;margin:14px 0 10px}
 #err{margin:0 0 10px;font-weight:600}
 .acts{display:flex;gap:10px}.acts .main{flex:1;min-height:52px}
 .acts .side{border:2px solid var(--line)}
+/* Daily list: all five lines at once, on every screen size */
+form.day fieldset{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:6px;flex:none;margin-top:10px}
+form.day label{font:600 17px Figtree,system-ui,sans-serif;margin:13px 0 0}
+form.day textarea{min-height:52px;font-size:16px;resize:none;field-sizing:content;max-height:180px}
+form.day .dots,form.day #back,form.day #next,form.day #kinds{display:none}
+form.day .foot{margin-top:auto}
 #save{display:none}form.last #save{display:block}form.last #next{display:none}
 #cancel{display:none}
 </style>
@@ -124,7 +129,7 @@ textarea::placeholder{color:var(--soft);opacity:1}
 #q{flex:1;min-height:44px;border:2px solid transparent;border-radius:12px;background:var(--card);padding:0 14px}
 #q::placeholder{color:var(--soft);opacity:1}
 #status{margin:8px 0;font-weight:500}
-#filter{margin:0 0 12px}#filter button{background:var(--card);border-color:transparent;font-size:14px}#filter button[aria-pressed=true]{background:var(--ink)}
+#filter{margin:0 0 12px}#filter button{background:var(--card);border-color:transparent;font-size:14px}#filter button[aria-pressed=true]{background:var(--btn)}
 /* Phone: one list, tap a row to open it */
 .rows{background:var(--card);border-radius:16px;overflow:hidden}
 .rows details+details{border-top:1px solid var(--line)}
@@ -145,17 +150,18 @@ details[open] summary span{display:none}
 .sheet th,.sheet td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top;font-weight:400;overflow-wrap:anywhere}
 .sheet tr>:first-child{border-left:0}.sheet tr>:last-child{border-right:0}.sheet thead th{border-top:0}
 .sheet tbody tr:last-child>*{border-bottom:0}
-.sheet thead th{font-weight:600;font-size:14px;line-height:1.35;background:light-dark(#fff0f5,#4f1c41)}
+.sheet thead th{font-weight:600;font-size:14px;line-height:1.35;background:var(--bg)}
 .sheet td{white-space:pre-wrap}.sheet .act{white-space:nowrap;padding:0 2px}.act button{min-height:40px;font-size:15px}
 .sheet .d{width:128px}.sheet .t{width:84px}.sheet .a{width:138px}
-.sheet tbody tr:hover{background:light-dark(#fff7fa,#481839)}
+.sheet tbody tr:hover{background:var(--bg)}
 #list h2{font-size:20px;margin:0 0 10px}
 #empty{background:var(--card);border-radius:18px;padding:24px 20px}
 #empty h2{font-size:24px;margin-bottom:8px}#empty p{margin:0;max-width:46ch}
 #where{color:var(--ink);font-size:14px;margin:24px 0 0;max-width:62ch}
 #add{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;gap:10px;background:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#add{flex-wrap:wrap}#add button:last-child{flex-basis:100%;order:-1;min-height:50px}
 #add button{flex:1;min-height:56px;border-radius:16px;padding:0 8px;line-height:1.2}
-#toast{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:88px;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--card);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px}
+#toast{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:152px;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--card);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px}
 #toast button{text-decoration:underline}
 
 /* Desktop layout: New entry and All records are separate full-width pages. Same test as in the script. */
@@ -163,7 +169,7 @@ details[open] summary span{display:none}
   #app{padding:32px 32px 64px}
   #top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:center;margin-bottom:24px}
   h1{font-size:clamp(38px,5vw,56px)}
-  #nav{display:flex;align-self:start}#nav button{border-color:var(--ink)}
+  #nav{display:flex;flex-wrap:wrap;align-self:start}#nav button[aria-pressed=false]{background:var(--card);border-color:var(--card)}
   #top:not(.rec) .route{display:block;grid-column:2;grid-row:1/3}
   #top.rec{grid-template-columns:minmax(0,1fr) auto}#top.rec h1{margin:0;font-size:40px}#top.rec #nav{align-self:center}
   form.open{display:block;position:static;z-index:0;border-radius:22px;padding:24px 28px 28px;overflow:visible}
@@ -171,7 +177,8 @@ details[open] summary span{display:none}
   .bar h2{font-size:24px}#dots,#close,#back,#next,form.last #next,#add{display:none}
   #kinds{display:flex;margin:14px 0 20px}
   #qs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:end}
-  fieldset,fieldset.on{display:block}fieldset.full{grid-column:1/-1}
+  form.day #kinds{display:none}form.day #qs{grid-template-columns:minmax(0,1fr)!important;gap:0}form.day{max-width:760px}
+  fieldset,fieldset.on{display:block}form.day fieldset{display:grid}fieldset.full{grid-column:1/-1}
   form label{font-size:18px;margin-bottom:6px}
   .eg{font-size:14px;margin-bottom:8px}
   textarea{min-height:110px;font-size:16px;display:block}
@@ -184,7 +191,7 @@ details[open] summary span{display:none}
   <div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Search entries" aria-label="Search entries"><button type="button" id="csv" hidden>Export</button></div>
   <div class="seg" id="filter" role="group" aria-label="Show entries" hidden></div>
   <p id="status" role="status">Opening your journal…</p>
-  <div id="empty" hidden><h2>Nothing logged yet</h2><p>Next time you put something off or feel the urge to complain, jot down a few quick answers. The date and time are added for you.</p></div>
+  <div id="empty" hidden><h2>Nothing logged yet</h2><p>Next time you put something off or feel the urge to complain, jot down a few quick answers. For good moments, fill in 感恩/小幸運日記. The date and time are added for you.</p></div>
   <div id="list"></div>
   <p id="where">Entries are saved to your private online database. <span id="who"></span> <button type="button" id="signout">Sign out</button></p>
 </section>
@@ -209,29 +216,31 @@ const TYPES={
     ['said','What did you say when you complained?','What I said','The words I used','面試流程怎麼老是面technical'],
     ['blame','Who are you directly/indirectly blaming?','Who I was blaming','A person, a group, myself','公司的想問technical（他本就有這個權利，他們對自己的選人負責而已）'],
     ['can','Is there anything you can do? Change your mindset.','What I can do','What is in my hands','我要把technical提前準備好 -> 我的technical準備不足'],
-    ['before','Go back to the moment before you complained. What happened? What do you want to say?','The moment before','What happened -> what I want to say','面試問了technical 我沒答上來 -> 我沒有準備夠technical']]}};
+    ['before','Go back to the moment before you complained. What happened? What do you want to say?','The moment before','What happened -> what I want to say','面試問了technical 我沒答上來 -> 我沒有準備夠technical']]},
+  luck:{hash:'gratitude',name:'感恩/小幸運日記',add:'感恩/小幸運日記',day:true,qs:[1,2,3,4,5].map(n=>['luck'+n,String(n),'感恩/小幸運 '+n,n===1?'A thank-you, or a small bit of luck':''])}};
 const kindOf=r=>TYPES[r.type]?r.type:'delay',ALL=Object.values(TYPES).flatMap(t=>t.qs);
 let type='delay',filter='',F=[],sets=[],dots=[];
-const vals={delay:['','',''],urge:['','','','']};
+const vals={delay:['','',''],urge:['','','',''],luck:['','','','','']},edits={};
+let refresh=async()=>{};
 const FEEL=['Anxious','Overwhelmed','Bored','Tired','Restless','Guilty','Unsure where to start'];
 const KEY='procrastination-draft';
-let step=0,open=false,edit=null,rows=[],col=null,busy=false,live=false,timer=0,csvApi=null;
+let step=0,open=false,rows=[],col=null,busy=false,live=false,timer=0,csvApi=null;
 
 /* ---- draft: survives reloads until it is saved ---- */
-const state=()=>({type,vals,step,open,edit});
-const keep=()=>{try{Object.values(vals).flat().some(Boolean)||edit?localStorage.setItem(KEY,JSON.stringify(state())):localStorage.removeItem(KEY)}catch{}};
+const state=()=>({type,vals,step,open,edits});
+const keep=()=>{try{Object.values(vals).flat().some(Boolean)||Object.values(edits).some(Boolean)?localStorage.setItem(KEY,JSON.stringify(state())):localStorage.removeItem(KEY)}catch{}};
 const restore=s=>{
   if(!s)return;
   const v=s.vals||{delay:s.v};
   for(const k in vals)vals[k]=vals[k].map((_,i)=>String(v?.[k]?.[i]||''));
   if(TYPES[s.type])type=s.type;
-  open=!!s.open;edit=s.edit||null;build();step=Math.min(F.length-1,s.step|0);paint()};
+  open=!!s.open;Object.assign(edits,s.edits||(s.edit?{[type]:s.edit}:{}));build();step=Math.min(F.length-1,s.step|0);paint()};
 
 /* ---- composer ---- */
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
 const fmt=(ms,tz,o)=>{try{return new Intl.DateTimeFormat(undefined,{...o,timeZone:tz||undefined}).format(ms)}catch{return new Intl.DateTimeFormat(undefined,o).format(ms)}};
 const DAY={weekday:'long',day:'numeric',month:'long',year:'numeric'},TIME={hour:'numeric',minute:'2-digit'};
-const stamp=()=>{$('stamp').textContent=edit?`Recorded ${fmt(edit.at,edit.tz,DAY)}, ${fmt(edit.at,edit.tz,TIME)}`:`Saves with date and time: ${fmt(Date.now(),0,{weekday:'short',day:'numeric',month:'short'})}, ${fmt(Date.now(),0,TIME)}`};
+const stamp=()=>{$('stamp').textContent=edits[type]?`Recorded ${fmt(edits[type].at,edits[type].tz,DAY)}, ${fmt(edits[type].at,edits[type].tz,TIME)}`:`Saves with date and time: ${fmt(Date.now(),0,{weekday:'short',day:'numeric',month:'short'})}, ${fmt(Date.now(),0,TIME)}`};
 const words=()=>vals.delay[2].split(',').map(s=>s.trim().toLowerCase());
 const chips=()=>{for(const b of $('chips')?.children||[])b.setAttribute('aria-pressed',words().includes(b.textContent.toLowerCase()))};
 function build(){
@@ -245,24 +254,42 @@ function build(){
   });
   $('qs').replaceChildren(...sets);$('dots').replaceChildren(...dots);
 }
-const pick=k=>{type=k;step=0;err();build();paint();keep();if(open)mark()};
+/* The daily list has one record per day: opening it again picks up today's record */
+const dayOf=(ms,tz)=>fmt(ms,tz,{year:'numeric',month:'2-digit',day:'2-digit'});
+const today=()=>rows.find(r=>kindOf(r)==='luck'&&dayOf(r.at,r.tz)===dayOf(Date.now(),0));
+const pull=r=>TYPES[kindOf(r)].qs.map(([f])=>r[f]||'');
+const dirty=()=>edits.luck?.orig!==JSON.stringify(vals.luck);
+function daily(){
+  const e=edits.luck;
+  if(e){
+    if(!e.daily||dirty())return;
+    if(dayOf(e.at,e.tz)!==dayOf(Date.now(),0)){edits.luck=null;vals.luck=vals.luck.map(()=>'')}
+  }
+  const r=today();if(!r){if(e&&!edits.luck&&type==='luck')build();return}
+  const saved=pull(r),all=[...saved.filter(Boolean),...edits.luck?[]:vals.luck.map(x=>x.trim()).filter(x=>x&&!saved.includes(x))];
+  const orig=JSON.stringify(saved),next=edits.luck||all.length===saved.filter(Boolean).length?saved:[0,1,2,3,4].map(i=>i<4?all[i]||'':all.slice(4).join('\n'));
+  const same=JSON.stringify(next)===JSON.stringify(vals.luck);
+  edits.luck={id:r.id,at:r.at,tz:r.tz||'',daily:true,orig};vals.luck=next;
+  if(type==='luck'&&!same)build();
+}
+const pick=k=>{type=k;step=0;err();daily();build();paint();keep();if(open)mark()};
 /* Links: #procrastinate and #complain open that entry form, #records opens the list */
-const mark=()=>{const h=open?TYPES[type].hash:'records';if(!edit&&location.hash!=='#'+h)location.hash=h};
+const mark=()=>{const h=open?TYPES[type].hash:'records';if((!edits[type]||edits[type].daily)&&location.hash!=='#'+h)location.hash=h};
 function route(){
   const h=location.hash.slice(1),k=Object.keys(TYPES).find(k=>TYPES[k].hash===h);
-  if(edit)return;
+  if(edits[type]&&!edits[type].daily)return;
   if(k){if(open&&type===k)return;open=true;if(type!==k)pick(k);go(step)}
   else if((h==='records'||!h&&!wide.matches)&&open){open=false;paint();keep()}
 }
 addEventListener('hashchange',route);
 function paint(){
-  form.classList.toggle('urge',type==='urge');
-  for(const b of $('kinds').children){b.setAttribute('aria-pressed',b.dataset.k===type);b.disabled=!!edit;b.hidden=!!edit&&b.dataset.k!==type}
-  form.classList.toggle('open',open);form.classList.toggle('last',step===F.length-1);form.classList.toggle('editing',!!edit);
+  const day=!!TYPES[type].day;form.classList.toggle('day',day);
+  for(const b of $('kinds').children){b.setAttribute('aria-pressed',b.dataset.k===type);b.disabled=!!edits[type];b.hidden=!!edits[type]&&b.dataset.k!==type}
+  form.classList.toggle('open',open);form.classList.toggle('last',day||step===F.length-1);form.classList.toggle('editing',!!edits[type]);
   sets.forEach((s,i)=>s.classList.toggle('on',i===step));dots.forEach((d,i)=>d.classList.toggle('on',i<=step));
-  $('top').classList.toggle('rec',!open);$('n-new').setAttribute('aria-pressed',open);$('n-rec').setAttribute('aria-pressed',!open);
+  $('top').classList.toggle('rec',!open||day);$('n-new').setAttribute('aria-pressed',open&&!day);$('n-luck').setAttribute('aria-pressed',open&&day);$('n-rec').setAttribute('aria-pressed',!open);
   $('back').style.visibility=step?'':'hidden';
-  $('ftitle').textContent=edit?'Edit entry':wide.matches?'New entry':TYPES[type].name;$('save').textContent=edit?'Save changes':'Save entry';
+  $('ftitle').textContent=day?TYPES[type].name:edits[type]?'Edit entry':wide.matches?'New entry':TYPES[type].name;$('save').textContent=edits[type]?'Save changes':day?'Save today’s list':'Save entry';
   const modal=open&&!wide.matches;
   for(const e of[$('top'),$('log'),$('add')])e.inert=modal;
   document.body.style.overflow=modal?'hidden':'';
@@ -270,9 +297,9 @@ function paint(){
   stamp();chips();
 }
 const err=t=>{$('err').textContent=t||'';$('err').hidden=!t};
-const go=n=>{step=n;paint();keep();mark();$('f-'+F[n]).focus()};
-const reset=()=>{vals[type]=F.map(()=>'');edit=null;step=0;open=false;err();build();paint();keep();mark()};
-const shut=()=>{if(edit)reset();else{open=false;paint();keep();mark()}$('add').children[type==='urge'?1:0].focus()};
+const go=n=>{if(TYPES[type].day)n=0;step=n;daily();paint();keep();mark();$('f-'+F[n]).focus()};
+const reset=()=>{vals[type]=F.map(()=>'');edits[type]=null;step=0;open=false;err();build();paint();keep();mark()};
+const shut=()=>{if(edits[type]&&!edits[type].daily)reset();else{open=false;paint();keep();mark()}$('add').children[Object.keys(TYPES).indexOf(type)].focus()};
 const feelings=()=>{const c=el('div');c.id='chips';c.setAttribute('role','group');c.setAttribute('aria-label','Add a feeling');for(const f of FEEL){const b=document.createElement('button');b.type='button';b.textContent=f;b.onclick=()=>{
   const t=$('f-feel'),low=f.toLowerCase();
   t.value=words().includes(low)?t.value.split(',').map(s=>s.trim()).filter(s=>s&&s.toLowerCase()!==low).join(', '):[t.value.trim().replace(/,$/,''),f].filter(Boolean).join(', ');
@@ -281,11 +308,12 @@ form.addEventListener('input',()=>{chips();keep();err()});
 for(const k in TYPES){
   const a=el('button','main '+k,TYPES[k].add),b=el('button','',TYPES[k].name);a.type=b.type='button';b.dataset.k=k;
   a.onclick=()=>{if(k!==type)pick(k);open=true;go(step)};b.onclick=()=>pick(k);
-  $('add').append(a);$('kinds').append(b)}
+  $('add').append(a);if(!TYPES[k].day)$('kinds').append(b)}
 for(const[k,n]of[['','All'],...Object.entries(TYPES).map(([k,t])=>[k,t.name])]){
   const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',k==='');
   b.onclick=()=>{filter=k;for(const x of $('filter').children)x.setAttribute('aria-pressed',x===b);show()};$('filter').append(b)}
-$('close').onclick=$('n-rec').onclick=shut;$('n-new').onclick=()=>{if(!open){open=true;go(step)}};$('cancel').onclick=reset;
+$('close').onclick=$('n-rec').onclick=shut;$('n-new').onclick=()=>{if(!open||TYPES[type].day){open=true;if(TYPES[type].day)pick('delay');go(step)}};
+$('n-luck').onclick=()=>{open=true;if(type!=='luck')pick('luck');go(0)};$('cancel').onclick=reset;
 $('next').onclick=()=>go(step+1);$('back').onclick=()=>go(step-1);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&open&&!wide.matches)shut();
@@ -297,10 +325,11 @@ setInterval(stamp,15000);
 form.onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   const v=vals[type].map(x=>x.trim());
-  if(!v.some(Boolean))return err('Answer at least one question first.');
+  if(!v.some(Boolean))return err(TYPES[type].day?'Write at least one line first.':'Answer at least one question first.');
   if(!col)return err('Your journal is still loading. Your draft is kept, so try again in a moment.');
   busy=true;$('save').disabled=true;err();
-  const was=edit,now=Date.now();
+  if(type==='luck'&&!edits.luck){await refresh();daily();v.splice(0,5,...vals.luck.map(x=>x.trim()))}
+  const was=edits[type],now=Date.now();
   const body={type,...Object.fromEntries(F.map((f,i)=>[f,v[i]])),at:was?was.at:now,tz:was?was.tz||'':zone()};
   if(was)body.edited=now;
   try{await (was?col.doc(was.id):col.doc()).set(body);reset();toast(was?'Changes saved':'Entry saved')}
@@ -313,6 +342,7 @@ let undo=null;
 function toast(t,fn){clearTimeout(timer);$('toast').firstElementChild.textContent=t;undo=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,fn?8000:3000)}
 $('undo').onclick=async()=>{const f=undo;$('toast').hidden=true;try{await f?.()}catch{toast('Couldn’t restore that entry',f)}};
 function show(){
+  daily();if(open&&type==='luck')paint();
   const q=$('q').value.trim().toLowerCase(),list=$('list'),hit=rows.filter(r=>(!filter||kindOf(r)===filter)&&(!q||ALL.some(([f])=>String(r[f]||'').toLowerCase().includes(q))));
   $('tools').hidden=$('filter').hidden=!rows.length;$('empty').hidden=!(live&&!rows.length);
   if(live){$('status').hidden=!(rows.length&&!hit.length);$('status').textContent=q?'No entries match that search.':'No entries of this type yet.'}
@@ -341,10 +371,10 @@ function acts(r){
   const k=kindOf(r),ed=el('button','quiet','Edit'),de=el('button','quiet','Delete'),n=` entry from ${when(r)}, ${fmt(r.at,r.tz,TIME)}`;
   ed.type=de.type='button';ed.setAttribute('aria-label','Edit'+n);de.setAttribute('aria-label','Delete'+n);
     ed.onclick=()=>{
-      if(!edit&&vals[k].some(x=>x.trim()))return toast('Save or clear your unfinished entry first');
-      if(edit)vals[type]=vals[type].map(()=>'');type=k;vals[k]=TYPES[k].qs.map(([f])=>r[f]||'');build();edit={id:r.id,at:r.at,tz:r.tz||''};open=true;err();go(0);scrollTo(0,0)};
+      if(edits[k]?edits[k].daily&&edits[k].id!==r.id&&dirty():vals[k].some(x=>x.trim()))return toast('Save or clear your unfinished entry first');
+      type=k;if(!(edits[k]?.daily&&edits[k].id===r.id)){vals[k]=pull(r);edits[k]={id:r.id,at:r.at,tz:r.tz||'',daily:r===today(),orig:JSON.stringify(vals[k])}}build();open=true;err();go(0);scrollTo(0,0)};
     de.onclick=async()=>{de.disabled=true;const{id,...body}=r;
-      try{await col.doc(id).delete();if(edit?.id===id)reset();toast('Entry deleted',()=>col.doc(id).set(body))}catch{de.disabled=false;toast('Couldn’t delete that entry')}};
+      try{await col.doc(id).delete();if(edits[k]?.id===id){edits[k]=null;vals[k]=vals[k].map(()=>'');if(type===k){build();paint()}keep()}toast('Entry deleted',()=>col.doc(id).set(body))}catch{de.disabled=false;toast('Couldn’t delete that entry')}};
   return[ed,de];
 }
 $('q').oninput=show;
@@ -353,7 +383,7 @@ $('q').oninput=show;
 $('csv').onclick=async()=>{
   const c=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const data='\ufeff'+[['Date','Time','Type',...ALL.map(q=>q[2])],...rows.map(r=>[fmt(r.at,r.tz,{year:'numeric',month:'short',day:'numeric'}),fmt(r.at,r.tz,TIME),TYPES[kindOf(r)].name,...ALL.map(([f])=>r[f])])].map(r=>r.map(c).join(',')).join('\r\n');
-  try{await csvApi.save({filename:'調整壞習慣.csv',data})}catch{toast('Export cancelled')}
+  try{await csvApi.save({filename:'journaling.csv',data})}catch{toast('Export cancelled')}
 };
 
 /* ---- storage ---- */
@@ -403,7 +433,7 @@ function connect(){
     set:async d=>{await db('POST','',{body:toRow(k,d),prefer:'resolution=merge-duplicates,return=minimal'});writes++;if(k===fresh)fresh=null;put(k,d)},
     delete:async()=>{await db('DELETE','?id=eq.'+k,{prefer:'return=minimal'});writes++;put(k)}}}};
   csvApi={save:async({filename,data})=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}};
-  $('csv').hidden=false;load();
+  $('csv').hidden=false;refresh=load;load();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)load()});
 
