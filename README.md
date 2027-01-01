@@ -1,9 +1,9 @@
 # Journaling
 
-A private journal for procrastinating, complaining, and a daily gratitude list (感恩/小幸運日記).
+A private journal with six kinds of entry, including a daily gratitude list (感恩/小幸運日記).
 
 - `index.html` is the whole app, hosted with GitHub Pages.
 - Entries are stored in a Supabase table (`entries`), not in this repository. Row-level security limits each account to its own rows.
 - The key in `index.html` is a Supabase publishable key, which is meant to be public. Never add a secret or service-role key here.
 
-Links: `#complain` and `#procrastinate` open a new entry, `#gratitude` opens today's list, `#records` opens all records.
+Links: `#procrastinate`, `#complain`, `#needs`, `#gratitude`, `#words` and `#strengths` open that journal; `#records` opens all records.
