@@ -7,3 +7,5 @@ A private journal with six kinds of entry, including a daily gratitude list (感
 - The key in `index.html` is a Supabase publishable key, which is meant to be public. Never add a secret or service-role key here.
 
 Links: `#procrastinate`, `#complain`, `#needs`, `#gratitude`, `#words` and `#strengths` open that journal; `#records` opens all records.
+
+Export saves all entries as a CSV file. Upload reads that file back and skips entries that are already there.

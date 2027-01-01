@@ -116,7 +116,9 @@ form.day .foot{margin-top:auto}
 </form>
 
 <style>
-.tools{display:flex;gap:8px;margin-bottom:8px}
+.tools{display:flex;gap:4px;margin-bottom:8px}.tools button{padding:0 12px}#up:only-child{margin-left:auto}
+#plan{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}#plan:focus{outline:none}#plan h2{font-size:20px}#plan p{margin:8px 0;max-width:60ch}#plan ul{margin:8px 0;padding-left:20px}
+#plan .acts{margin-top:14px;max-width:420px}
 #q{flex:1;min-height:44px;border:2px solid transparent;border-radius:12px;background:var(--card);padding:0 14px}
 #q::placeholder{color:var(--soft);opacity:1}
 #status{margin:8px 0;font-weight:500}
@@ -180,7 +182,8 @@ details[open] summary span{display:none}
 </style>
 <section id="log" aria-label="Past entries">
   <div id="add" role="group" aria-label="Add an entry"></div>
-  <div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Search entries" aria-label="Search entries"><button type="button" id="csv" hidden>Export</button></div>
+  <div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Search entries" aria-label="Search entries"><button type="button" id="csv" hidden>Export</button><button type="button" id="up">Upload</button><input id="file" type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain,application/vnd.ms-excel" aria-label="Exported journal file" hidden></div>
+  <div id="plan" role="region" aria-label="Upload" tabindex="-1" hidden></div>
   <div class="seg" id="filter" role="group" aria-label="Show entries" hidden></div>
   <p id="status" role="status">Opening your journal…</p>
   <div id="empty" hidden><h2>Nothing logged yet</h2><p>Next time you put something off or feel the urge to complain, jot down a few quick answers. For good moments, fill in 感恩/小幸運日記. The date is added for you.</p></div>
@@ -353,7 +356,7 @@ $('undo').onclick=async()=>{const f=undo;$('toast').hidden=true;try{await f?.()}
 function show(){
   daily();if(open&&type==='luck')paint();
   const q=$('q').value.trim().toLowerCase(),list=$('list'),hit=rows.filter(r=>(!filter||kindOf(r)===filter)&&(!q||ALL.some(([f])=>String(r[f]||'').toLowerCase().includes(q))));
-  $('tools').hidden=$('filter').hidden=!rows.length;$('empty').hidden=!(live&&!rows.length);
+  $('tools').hidden=!live&&!rows.length;$('filter').hidden=$('q').hidden=!rows.length;$('csv').hidden=!rows.length||!csvApi;$('empty').hidden=!(live&&!rows.length);
   if(live){$('status').hidden=!(rows.length&&!hit.length);$('status').textContent=q?'No entries match that search.':'No entries of this type yet.'}
   if(wide.matches){
     list.replaceChildren(...Object.keys(TYPES).filter(k=>hit.some(r=>kindOf(r)===k)).flatMap(k=>{
@@ -389,10 +392,115 @@ function acts(r){
 $('q').oninput=show;
 
 /* ---- export ---- */
+const isoDay=r=>{const o={year:'numeric',month:'2-digit',day:'2-digit'};let p;try{p=new Intl.DateTimeFormat('en-GB',{...o,timeZone:r.tz||undefined})}catch{p=new Intl.DateTimeFormat('en-GB',o)}return p.format(r.at).split('/').reverse().join('-')};
 $('csv').onclick=async()=>{
   const c=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const data='\ufeff'+[['Date','Type',...ALL.map(q=>q[2])],...rows.map(r=>[fmt(r.at,r.tz,{year:'numeric',month:'short',day:'numeric'}),TYPES[kindOf(r)].name,...ALL.map(([f])=>r[f])])].map(r=>r.map(c).join(',')).join('\r\n');
+  const data='\ufeff'+[['Date','Type',...ALL.map(q=>q[2])],...rows.map(r=>[isoDay(r),TYPES[kindOf(r)].name,...ALL.map(([f])=>r[f])])].map(r=>r.map(c).join(',')).join('\r\n');
   try{await csvApi.save({filename:'journaling.csv',data})}catch{toast('Export cancelled')}
+};
+
+/* ---- upload: reads a file made by Export, shows what it found, then adds what is missing ---- */
+let saveMany=async list=>{for(const[id,d]of list)await(id?col.doc(id):col.doc()).set(d)};
+function table(text){
+  text=text.replace(/^\ufeff/,'').replace(/\u0000/g,'');
+  const head=text.split(/\r?\n/,1)[0],sep=[',',';','\t'].sort((a,b)=>head.split(b).length-head.split(a).length)[0];
+  const out=[[]];let c='',q=false;
+  for(let i=0;i<text.length;i++){
+    const x=text[i];
+    if(q){if(x!=='"')c+=x;else if(text[i+1]==='"'){c+='"';i++}else q=false}
+    else if(x==='"'&&!c)q=true;
+    else if(x===sep){out.at(-1).push(c);c=''}
+    else if(x==='\n'||x==='\r'){if(x==='\r'&&text[i+1]==='\n')i++;out.at(-1).push(c);c='';out.push([])}
+    else c+=x;
+  }
+  out.at(-1).push(c);
+  return out.filter(r=>r.some(x=>x.trim()));
+}
+const MONTHS=[undefined,'en','fr'].map(l=>[...Array(12)].map((_,m)=>new Intl.DateTimeFormat(l,{month:'short'}).format(new Date(2026,m,15)).toLowerCase().replace('.','')));
+/* Spreadsheets rewrite dates, so accept the usual shapes. dayFirst settles 03/04/2026. */
+function readDay(t,dayFirst){
+  t=t.trim();let m,y,mo,d;
+  if(m=t.match(/^(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})/))[,y,mo,d]=m.map(Number);
+  else if(m=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?!\d)/)){const[a,b]=[+m[1],+m[2]];y=+m[3];[d,mo]=b>12||(a<=12&&!dayFirst)?[b,a]:[a,b]}
+  else{
+    let w;
+    if(m=t.match(/^(\d{1,2})[\s-]+([^\d\s-]+?)\.?[\s-]+(\d{4}|\d{2})(?!\d)/))[d,w,y]=[+m[1],m[2],+m[3]];
+    else if(m=t.match(/^([^\d\s-]+?)\.?\s+(\d{1,2}),?\s+(\d{4})/))[w,d,y]=[m[1],+m[2],+m[3]];
+    else return null;
+    w=w.toLowerCase();for(const l of MONTHS){const i=l.findIndex(x=>x===w||(x.length>2&&w.startsWith(x)));if(i>=0){mo=i+1;break}}
+  }
+  if(y<100)y+=2000;
+  const x=new Date(y,mo-1,d,12);
+  return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d?+x:null;
+}
+function parse(text){
+  const[head,...body]=table(text);if(!head)return null;
+  const at=n=>head.findIndex(h=>h.trim()===n),cols=ALL.map(([f,,l])=>[f,at(l)]).filter(([,i])=>i>=0),di=at('Date'),ti=at('Type');
+  if(di<0||!cols.length)return null;
+  const nums=body.map(b=>(b[di]||'').match(/^\s*(\d{1,2})[-\/.](\d{1,2})[-\/.]/)).filter(Boolean);
+  const dayFirst=nums.some(m=>+m[1]>12)||!nums.some(m=>+m[2]>12)&&!/^(1|01)\D/.test(new Intl.DateTimeFormat().format(new Date(2026,0,15)));
+  const good=[];let bad=0;
+  for(const b of body){
+    const v={};for(const[f,i]of cols){const x=(b[i]||'').replace(/^'(?=[=+\-@])/,'').trim();if(x)v[f]=x}
+    const name=ti<0?'':(b[ti]||'').trim();
+    const k=name?Object.keys(TYPES).find(k=>TYPES[k].name===name):Object.keys(TYPES).find(k=>TYPES[k].qs.some(([f])=>v[f]));
+    const day=readDay(b[di]||'',dayFirst),own=k?TYPES[k].qs.map(([f])=>f).filter(f=>v[f]):[];
+    if(!k||!day||!own.length||JSON.stringify(v).length>60000){bad++;continue}
+    good.push({type:k,day,v:Object.fromEntries(own.map(f=>[f,v[f]]))});
+  }
+  return{good,bad};
+}
+/* Compare with what is already here, so uploading the same file twice adds nothing */
+function compare({good,bad}){
+  const key=(k,day,d)=>JSON.stringify([k,day,...TYPES[k].qs.map(([f])=>String(d[f]||'').replace(/\r\n?/g,'\n').trim())]);
+  const have=new Map(),top=new Map(),lucky=new Map(),tz=zone(),add=[],count={};let same=0,merged=0;
+  const see=(day,at)=>top.set(day,Math.max(top.get(day)||0,at+1));
+  for(const r of rows){const k=kindOf(r),day=dayOf(r.at,r.tz),x=key(k,day,r);have.set(x,(have.get(x)||0)+1);see(day,r.at);if(k==='luck'&&!lucky.has(day))lucky.set(day,{id:r.id,d:r})}
+  for(const g of[...good].reverse()){
+    const day=dayOf(g.day,tz),x=key(g.type,day,g.v),n=have.get(x)||0;
+    if(n){have.set(x,n-1);same++;continue}
+    if(g.type==='luck'&&lucky.has(day)){
+      const o=lucky.get(day),f=TYPES.luck.qs.map(q=>q[0]),old=f.map(n=>o.d[n]).filter(Boolean),fresh=Object.values(g.v).filter(t=>!old.some(u=>u.split('\n').includes(t)||u===t));
+      if(!fresh.length){same++;continue}
+      const all=[...old,...fresh],{id,...rest}=o.d;
+      const d={...rest,...Object.fromEntries(f.map((n,i)=>[n,i<4?all[i]||'':all.slice(4).join('\n')]))};
+      if(o.item){o.item[1]=d;o.d=d}else{o.item=[o.id,d];o.d=d;add.push(o.item);merged++}
+      continue;
+    }
+    const at=Math.max(g.day,top.get(day)||0),d={type:g.type,...g.v,at,tz},item=[null,d];
+    see(day,at);add.push(item);count[g.type]=(count[g.type]||0)+1;
+    if(g.type==='luck')lucky.set(day,{d,item});
+  }
+  return{add,count,same,merged,bad};
+}
+const many=(n,a,b)=>`${n} ${n===1?a:b}`;
+function panel(title,lines,list,go){
+  const p=$('plan'),a=el('div','acts'),x=el('button','side',go?'Cancel':'Close');x.type='button';x.onclick=()=>{p.hidden=true;$('up').focus()};a.append(x);
+  const u=el('ul');u.append(...(list||[]).map(t=>el('li','',t)));
+  if(go){const b=el('button','main',go[0]);b.type='button';b.onclick=()=>{b.disabled=x.disabled=true;b.textContent='Adding…';go[1]()};a.append(b)}
+  p.replaceChildren(el('h2','',title),...lines.filter(Boolean).map(t=>el('p','',t)),...list?.length?[u]:[],a);p.hidden=false;p.focus();
+}
+function offer(found){
+  const c=compare(found),total=Object.values(c.count).reduce((a,b)=>a+b,0);
+  const notes=[c.merged?`${many(c.merged,'gratitude list','gratitude lists')} for a day you already have will be combined with it.`:'',c.same?`${many(c.same,'entry is','entries are')} already in your journal and will be skipped.`:'',c.bad?`${many(c.bad,'row','rows')} couldn’t be read, because the date or type is missing or changed.`:''];
+  if(!c.add.length)return panel('Nothing new to add',notes.some(Boolean)?notes:['This file has no entries in it.']);
+  panel(total?`Add ${many(total,'entry','entries')}?`:'Update your gratitude lists?',notes,Object.entries(c.count).map(([k,n])=>`${TYPES[k].name}: ${n}`),[total?'Add to journal':'Update',async()=>{
+    try{await saveMany(c.add);$('plan').hidden=true;filter='';for(const b of $('filter').children)b.setAttribute('aria-pressed',b===$('filter').firstChild);$('q').value='';show();toast(total?`${many(total,'entry','entries')} added`:'Lists updated')}
+    catch{show();panel('The upload didn’t finish',['Check your connection, then upload the same file again. Anything already added will be skipped.'])}
+  }]);
+}
+$('up').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  if(/\.(xlsx?|numbers|ods)$/i.test(f.name))return panel('That’s a spreadsheet file',['Upload the .csv file from Export. If you edited it in Excel, save it as “CSV UTF-8” first.']);
+  if(f.size>2e7)return panel('That file is too big',['Upload a .csv file made with Export.']);
+  let found;
+  try{found=parse(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))}
+  catch{return panel('The text in this file can’t be read',['If you edited it in Excel, save it again as “CSV UTF-8”, then upload that copy.'])}
+  if(!found)return panel('This doesn’t look like a journal export',['Upload the .csv file made with Export, with its heading row unchanged.']);
+  await refresh();
+  if(!live||!col)return panel('Your journal hasn’t loaded yet',['Check your connection, then try again.']);
+  offer(found);
 };
 
 /* ---- storage ---- */
@@ -442,7 +550,12 @@ function connect(){
     set:async d=>{await db('POST','',{body:toRow(k,d),prefer:'resolution=merge-duplicates,return=minimal'});writes++;if(k===fresh)fresh=null;put(k,d)},
     delete:async()=>{await db('DELETE','?id=eq.'+k,{prefer:'return=minimal'});writes++;put(k)}}}};
   csvApi={save:async({filename,data})=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}};
-  $('csv').hidden=false;refresh=load;load();
+  refresh=load;
+  saveMany=async list=>{for(let i=0;i<list.length;i+=200){
+    const part=list.slice(i,i+200).map(([id,d])=>[id||uuid(),d]);
+    await db('POST','',{body:part.map(([id,d])=>toRow(id,d)),prefer:'resolution=merge-duplicates,return=minimal'});writes++;
+    const ids=new Set(part.map(p=>p[0]));rows=rows.filter(r=>!ids.has(r.id)).concat(part.map(([id,d])=>({...d,id}))).sort((a,b)=>b.at-a.at)}show()};
+  load();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)load()});
 
