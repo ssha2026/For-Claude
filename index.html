@@ -88,8 +88,7 @@ textarea::placeholder{color:var(--soft);opacity:1}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #chips button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}
 #chips button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
-.pick div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.pick span{color:var(--soft);font-size:15px;min-width:3.2em}
-.pick button{border:2px solid var(--line);border-radius:22px;padding:0 12px;font-weight:500}.pick button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
+.note{margin:-6px 0 12px;font-size:14px;line-height:1.45;color:var(--soft)}
 #stamp{color:var(--soft);font-size:14px;margin:14px 0 10px}
 #err{margin:0 0 10px;font-weight:600}
 .acts{display:flex;gap:10px}.acts .main{flex:1;min-height:52px}
@@ -167,7 +166,7 @@ details[open] summary span{display:none}
   .bar h2{font-size:24px}#dots,#close,#back,#next,form.last #next,#add{display:none}
   #kinds{display:flex;gap:8px;margin:14px 0 22px}#kinds button{background:var(--btn);border-color:var(--btn)}#kinds button[aria-pressed=true]{border-color:var(--ink)}
   #qs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:end}
-  fieldset:has(.pick),fieldset:has(.pick)+fieldset{align-self:start}
+  .note{margin:0 0 8px}
   form.day #qs{grid-template-columns:minmax(0,1fr)!important;gap:0;max-width:760px}
   fieldset,fieldset.on{display:block}form.day fieldset{display:grid}fieldset.full{grid-column:1/-1}
   form label{font-size:18px;margin-bottom:6px}
@@ -223,7 +222,7 @@ const TYPES={
   good:{hash:'strengths',name:'練習看見別人的優點',yellow:true,list:'base',qs:[
     ['did','對方做了什麽/説了什麽?','對方做了/説了什麽',''],
     ['mood','你什麽感受?','我的感受',''],
-    ['base','歸類底層: 我[看見/信任/認可]對方的[判斷/付出/能力/存在感]','歸類底層','點選下面的詞，或自己寫'],
+    ['base','歸類底層: 我[看見/信任/認可]對方的[判斷/付出/能力/存在感]','歸類底層','','','','判斷：做決定的方式/處理問題的能力/對現實的判斷'],
     ['again','重寫一遍','重寫一遍','','這件事你處理的很好']]}};
 const tone=k=>TYPES[k]?.yellow?'yellow':'purple';
 const kindOf=r=>TYPES[r.type]?r.type:'delay',ALL=Object.values(TYPES).flatMap(t=>t.qs);
@@ -251,29 +250,14 @@ const DAY={weekday:'long',day:'numeric',month:'long',year:'numeric'};
 const stamp=()=>{$('stamp').textContent=edits[type]?`Recorded ${fmt(edits[type].at,edits[type].tz,DAY)}`:`Saves with today’s date: ${fmt(Date.now(),0,{weekday:'short',day:'numeric',month:'short'})}`};
 const words=()=>vals.delay[2].split(',').map(s=>s.trim().toLowerCase());
 const chips=()=>{for(const b of $('chips')?.children||[])b.setAttribute('aria-pressed',words().includes(b.textContent.toLowerCase()))};
-/* Builds the sentence 我[…]對方的[…] from tapped words; anything typed by hand stays */
-const VERB=['看見','信任','認可'],BASE=['判斷','付出','能力','存在感'],HOW=['做決定的方式','處理問題的能力','對現實的判斷'];
-function picker(t){
-  const box=el('div','pick'),rx=/我(看見|信任|認可|…)對方的(判斷|付出|能力|存在感|…)(?:（(.+?)）)?/;
-  const read=()=>{const m=t.value.match(rx)||[];return[m[1],m[2],m[3]].map(x=>x==='…'?'':x||'')};
-  const groups=[['我',VERB],['對方的',BASE],['判斷',HOW]].map(([name,list],g)=>{
-    const d=el('div');d.setAttribute('role','group');d.setAttribute('aria-label',name);d.append(el('span','',name));
-    for(const w of list){const b=el('button','',w);b.type='button';b.onclick=()=>{
-      const p=read();p[g]=p[g]===w?'':w;if(p[1]!=='判斷')p[2]='';
-      const x=p[0]||p[1]?`我${p[0]||'…'}對方的${p[1]||'…'}${p[2]?`（${p[2]}）`:''}`:'';
-      t.value=rx.test(t.value)?t.value.replace(rx,()=>x):[t.value.trim(),x].filter(Boolean).join('\n');
-      t.dispatchEvent(new Event('input',{bubbles:true}))};d.append(b)}
-    box.append(d);return d});
-  const sync=()=>{const p=read();groups.forEach((d,g)=>{for(const b of d.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===p[g])});groups[2].hidden=p[1]!=='判斷'};
-  t.addEventListener('input',sync);sync();return box;
-}
 function build(){
   F=TYPES[type].qs.map(q=>q[0]);sets=[];dots=[];
-  TYPES[type].qs.forEach(([f,q,,ph,eg],i)=>{
+  TYPES[type].qs.forEach(([f,q,,ph,eg,,note],i)=>{
     const s=el('fieldset',f==='feel'?'full':''),l=el('label','',q),t=el('textarea');
     t.id=l.htmlFor='f-'+f;t.maxLength=4000;t.placeholder=ph;t.value=vals[type][i];t.oninput=()=>vals[type][i]=t.value;s.append(l);
+    if(note){const n=el('p','note',note);n.id='note-'+f;t.setAttribute('aria-describedby',n.id);s.append(n)}
     if(eg){const p=el('p','eg'),x=el('span','',eg);x.lang='zh-Hant';p.id='eg-'+f;p.append(el('b','','Example: '),x);t.setAttribute('aria-describedby',p.id);s.append(p)}
-    s.append(t);if(f==='feel')s.append(feelings());if(f==='base')s.append(picker(t));
+    s.append(t);if(f==='feel')s.append(feelings());
     sets.push(s);dots.push(el('i'));
   });
   $('qs').replaceChildren(...sets);$('dots').replaceChildren(...dots);
