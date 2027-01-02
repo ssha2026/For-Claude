@@ -89,6 +89,10 @@ textarea::placeholder{color:var(--soft);opacity:1}
 #chips button{border:2px solid var(--line);border-radius:22px;padding:0 14px;font-weight:500}
 #chips button[aria-pressed=true]{background:var(--btn);border-color:var(--btn)}
 .note{margin:-6px 0 12px;font-size:14px;line-height:1.45;color:var(--soft)}
+.recap{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg)}.recap dt{font-size:13px;color:var(--soft)}.recap dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7.5em;overflow:auto}.recap dd+dt{margin-top:8px}
+.opts{display:grid;gap:8px}form .opts label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:500 16px/1.4 Figtree,system-ui,sans-serif;cursor:pointer}
+.opts label:has(:checked){background:var(--btn);border-color:var(--btn)}.opts label:has(:focus-visible){outline:2px solid #8a77bb;outline-offset:2px}
+.opts input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--pop);outline:none!important}.opts strong{display:block;margin-top:4px;font-size:18px;font-weight:600}
 #stamp{color:var(--soft);font-size:14px;margin:14px 0 10px}
 #err{margin:0 0 10px;font-weight:600}
 .acts{display:flex;gap:10px}.acts .main{flex:1;min-height:52px}
@@ -151,8 +155,8 @@ details[open] summary span{display:none}
 #empty{background:var(--card);border-radius:18px;padding:24px 20px}
 #empty h2{font-size:24px;margin-bottom:8px}#empty p{margin:0;max-width:46ch}
 #where{color:var(--ink);font-size:14px;margin:24px 0 0;max-width:62ch}
-#add{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 22px}
-#add button{min-height:44px;border-radius:12px;padding:4px 6px;line-height:1.25;font-size:13px}
+#add{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 22px}
+#add button{min-height:44px;border-radius:12px;padding:4px;line-height:1.25;font-size:clamp(11px,3.1vw,13px)}
 #toast{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:24px;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--card);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px}
 #toast button{text-decoration:underline}
 
@@ -168,7 +172,8 @@ details[open] summary span{display:none}
   .bar h2{font-size:24px}#dots,#close,#back,#next,form.last #next,#add{display:none}
   #kinds{display:flex;gap:8px;margin:14px 0 22px}#kinds button{background:var(--btn);border-color:var(--btn)}#kinds button[aria-pressed=true]{border-color:var(--ink)}
   #qs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:end}
-  .note{margin:0 0 8px}
+  .note{margin:0 0 8px}fieldset:has(.recap){align-self:start}.recap{font-size:15px;padding:10px 14px;margin-bottom:10px}
+  form .opts label{padding:10px 14px;margin:0;font-size:15px}.opts strong{font-size:16px;margin-top:2px}
   form.day #qs{grid-template-columns:minmax(0,1fr)!important;gap:0;max-width:760px}
   fieldset,fieldset.on{display:block}form.day fieldset{display:grid}fieldset.full{grid-column:1/-1}
   form label{font-size:18px;margin-bottom:6px}
@@ -216,6 +221,11 @@ const TYPES={
     ['expect','你需要/期待的是什麽?','需要/期待的是什麽',''],
     ['care','你其實是在影射需要對方照顧你(要求責任)嗎？','是否需要對方照顧我',''],
     ['see','你有看見，信任，認可對方嗎？(判斷, 付出, 能力, 存在感)','是否看見/信任/認可對方','']]},
+  reply:{hash:'reply',name:'察覺你的回應帶給他人的感受',list:'sort',qs:[
+    ['heard','對方説了什麽?','對方説了什麽',''],
+    ['replied','你怎麽回應的?','我的回應',''],
+    ['sort','歸類你的回復','歸類我的回復','','','','',{recap:['heard','replied'],opts:[['我在允許對方的感受','我是被在乎的'],['我在解釋/定性/糾正對方的感受','我被否定了'],['我沉默/轉移話題/敷衍了','我被忽視了/被抛棄了']]}],
+    ['space','你應該如何回應對方，同時給予空間?','更好的回應','','','','',{recap:['heard']}]]},
   luck:{hash:'gratitude',name:'感恩/小幸運日記',yellow:true,day:true,qs:[1,2,3,4,5].map(n=>['luck'+n,String(n),'感恩/小幸運 '+n,n===1?'A thank-you, or a small bit of luck':''])},
   words:{hash:'words',name:'覺察語言帶給他人的感受',yellow:true,list:'felt',qs:[
     ['talk','你/對方聊了什麽内容?','聊了什麽',''],
@@ -253,17 +263,35 @@ const DAY={weekday:'long',day:'numeric',month:'long',year:'numeric'};
 const stamp=()=>{$('stamp').textContent=edits[type]?`Recorded ${fmt(edits[type].at,edits[type].tz,DAY)}`:`Saves with today’s date: ${fmt(Date.now(),0,{weekday:'short',day:'numeric',month:'short'})}`};
 const words=()=>vals.delay[2].split(',').map(s=>s.trim().toLowerCase());
 const chips=()=>{for(const b of $('chips')?.children||[])b.setAttribute('aria-pressed',words().includes(b.textContent.toLowerCase()))};
+/* Earlier answers, repeated above a later question and kept up to date */
+function recap(fields){
+  const b=el('dl','recap');
+  for(const f of fields){const d=el('dd');d.dataset.f=f;b.append(el('dt','',TYPES[type].qs.find(q=>q[0]===f)[1]),d)}
+  return b;
+}
+const echo=()=>{for(const d of form.querySelectorAll('[data-f]'))d.textContent=vals[type][F.indexOf(d.dataset.f)].trim()||'—'};
+/* Pick one: the answer is saved as "choice → what it tells the other person" */
+function options(t,list,q){
+  const box=el('div','opts');box.setAttribute('role','radiogroup');box.setAttribute('aria-label',q);
+  for(const[a,b]of list){
+    const l=el('label'),x=el('input'),w=el('span'),out=el('strong','',b),v=`${a} → ${b}`;
+    x.type='radio';x.name='o-'+t.id;x.checked=t.value===v;out.hidden=!x.checked;
+    x.onchange=()=>{t.value=v;for(const o of box.querySelectorAll('strong'))o.hidden=o!==out;t.dispatchEvent(new Event('input',{bubbles:true}))};
+    w.append(el('span','',a),out);l.append(x,w);box.append(l)}
+  return box;
+}
 function build(){
   F=TYPES[type].qs.map(q=>q[0]);sets=[];dots=[];
-  TYPES[type].qs.forEach(([f,q,,ph,eg,,note],i)=>{
+  TYPES[type].qs.forEach(([f,q,,ph,eg,,note,more],i)=>{
     const s=el('fieldset',f==='feel'?'full':''),l=el('label','',q),t=el('textarea');
     t.id=l.htmlFor='f-'+f;t.maxLength=4000;t.placeholder=ph;t.value=vals[type][i];t.oninput=()=>vals[type][i]=t.value;s.append(l);
     if(note){const n=el('p','note',note);n.id='note-'+f;t.setAttribute('aria-describedby',n.id);s.append(n)}
     if(eg){const p=el('p','eg'),x=el('span','',eg);x.lang='zh-Hant';p.id='eg-'+f;p.append(el('b','','Example: '),x);t.setAttribute('aria-describedby',p.id);s.append(p)}
-    s.append(t);if(f==='feel')s.append(feelings());
+    if(more?.recap)s.append(recap(more.recap));
+    s.append(t);if(more?.opts){t.hidden=true;s.append(options(t,more.opts,q))}if(f==='feel')s.append(feelings());
     sets.push(s);dots.push(el('i'));
   });
-  $('qs').replaceChildren(...sets);$('dots').replaceChildren(...dots);
+  $('qs').replaceChildren(...sets);echo();$('dots').replaceChildren(...dots);
 }
 /* The daily list has one record per day: opening it again picks up today's record */
 const dayOf=(ms,tz)=>fmt(ms,tz,{year:'numeric',month:'2-digit',day:'2-digit'});
@@ -310,14 +338,14 @@ function paint(){
   stamp();chips();
 }
 const err=t=>{$('err').textContent=t||'';$('err').hidden=!t};
-const go=n=>{if(TYPES[type].day)n=0;step=n;daily();paint();keep();mark();$('f-'+F[n]).focus()};
+const go=n=>{if(TYPES[type].day)n=0;step=n;daily();paint();keep();mark();const x=$('f-'+F[n]);(x.hidden?sets[n].querySelector('input'):x).focus()};
 const reset=()=>{vals[type]=F.map(()=>'');edits[type]=null;step=0;open=false;err();build();paint();keep();mark()};
 const shut=()=>{if(edits[type]&&!edits[type].daily)reset();else{open=false;paint();keep();mark()}$('add').children[Object.keys(TYPES).indexOf(type)].focus()};
 const feelings=()=>{const c=el('div');c.id='chips';c.setAttribute('role','group');c.setAttribute('aria-label','Add a feeling');for(const f of FEEL){const b=document.createElement('button');b.type='button';b.textContent=f;b.onclick=()=>{
   const t=$('f-feel'),low=f.toLowerCase();
   t.value=words().includes(low)?t.value.split(',').map(s=>s.trim()).filter(s=>s&&s.toLowerCase()!==low).join(', '):[t.value.trim().replace(/,$/,''),f].filter(Boolean).join(', ');
   vals.delay[2]=t.value;chips();keep();err()};c.append(b)}return c};
-form.addEventListener('input',()=>{chips();keep();err()});
+form.addEventListener('input',()=>{echo();chips();keep();err()});
 for(const k in TYPES){
   const a=el('button',`main ${k} ${tone(k)}`,TYPES[k].add||TYPES[k].name),b=el('button',tone(k),TYPES[k].name);a.type=b.type='button';b.dataset.k=k;
   a.onclick=()=>{if(k!==type)pick(k);open=true;go(step)};b.onclick=()=>pick(k);
@@ -372,7 +400,7 @@ function show(){
     for(const r of hit){
       const k=kindOf(r),d=el('details'),m=el('summary'),l=el('dl'),b=el('div','bar');
       d.open=opened.has(r.id);d.ontoggle=()=>d.open?opened.add(r.id):opened.delete(r.id);
-      m.append(el('small','',`${when(r)} · ${TYPES[k].name}`),el('span','',TYPES[k].list?r[TYPES[k].list]||'—':TYPES[k].qs.map(([f])=>r[f]).find(Boolean)||''));
+      m.append(el('small','',`${when(r)} · ${TYPES[k].name}`),el('span','',TYPES[k].list?(k==='reply'?(r.sort||'').split(' → ').at(-1):r[TYPES[k].list])||'—':TYPES[k].qs.map(([f])=>r[f]).find(Boolean)||''));
       for(const[f,q]of TYPES[k].qs)if(r[f]){const g=el('div');g.append(el('dt','',q),el('dd','',r[f]));l.append(g)}
       b.append(...acts(r));d.append(m,l,b);w.append(d)}
     list.replaceChildren(...hit.length?[w]:[]);
